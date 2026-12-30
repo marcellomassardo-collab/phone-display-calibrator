@@ -7,13 +7,15 @@ Corrects the greys of a monitor, TV or projector (shadows too light, bluish or r
 3. Stand the phone still so that it sees the whole display, in the dark, and press Start. About 3 minutes.
 4. Look at the before/after table, pick the contrast you like, press Apply. "Back to original" removes everything.
 
+Version 0.1.0 is a first test release: the measuring method was used on a real projector, but the complete guided run has only been tested with a simulated phone.
+
 | System | How the correction is applied | State |
 |---|---|---|
-| Windows 11, HDR on | colour profile (MHC2) | tested on real hardware |
-| Windows 10/11, SDR | colour profile + graphics card table, again at each login | table tested on real hardware |
-| macOS 12+ | colour profile of the display | **experimental**, not tried on a real display yet |
-| Linux X11 | XRandR table, again at each login | **experimental** |
-| Linux Wayland | profile given to KDE or to colord (GNOME); SDR only | **experimental** |
+| Windows 11, HDR on | colour profile (MHC2) | applying and removing tested on a real projector |
+| Windows 10/11, SDR | colour profile + graphics card table, again at each login | applying and removing tested on a real laptop |
+| macOS 12+ | colour profile of the display | **experimental**: applying and removing pass on a build machine, not tried on a real monitor yet |
+| Linux X11 | XRandR table, again at each login | **experimental**: applying and removing pass on a virtual screen only |
+| Linux Wayland | profile given to KDE or to colord (GNOME); SDR only | **experimental**: never tried |
 
 ## What it cannot do
 A phone is not a colorimeter. It compares greys with the display's own white very well, but it does not know absolute colours: white balance of white itself, saturated colours and nits are left as they are. The phone must give RAW pictures to apps (Camera2 `RAW` + `MANUAL_SENSOR`).

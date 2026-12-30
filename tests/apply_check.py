@@ -21,7 +21,7 @@ for d in b.list():
         b.apply(d, soft, 2.2, tempfile.mkdtemp())
     except OSError as e:
         print('  refused:', e, '| table', None if read(d) is None else read(d).shape)
-        bad += sys.platform == 'darwin'
+        bad += 1
         continue
     steps = {'applied': off(soft)}
     kept = D.remembered(d)

@@ -93,7 +93,8 @@ class Linux:
                     c[i] = int(round(float(np.clip(v[i], 0, 1)) * 65535))
             r.XRRSetCrtcGamma(dpy, crtc, g)
             x.XFlush(dpy)
-            return True
+            back = r.XRRGetCrtcGamma(dpy, crtc).contents         # some drivers accept the table and ignore it
+            return all(abs(a[i] - c[i]) < 600 for a, c in zip((back.r, back.g, back.b), chan) for i in range(n))
         finally:
             x.XCloseDisplay(dpy)
 

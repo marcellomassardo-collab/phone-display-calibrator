@@ -23,7 +23,7 @@ jobs:
       - if: runner.os == 'macOS'
         run: python -m tests.apply_check
       - if: runner.os == 'Linux'
-        run: xvfb-run -a -s "-screen 0 1920x1080x24" python -m tests.apply_check
+        run: xvfb-run -a -s "-screen 0 1920x1080x24 -noreset" python -m tests.apply_check
       - run: pyinstaller --noconfirm packaging/pdc.spec
       - if: runner.os == 'Linux'
         run: |
