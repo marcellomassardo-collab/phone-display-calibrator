@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Display Calibrator</string>
+  <string name="start">Connect this phone to the computer with a USB cable and open Phone Display Calibrator there.</string>
+  <string name="noraw">This phone does not give apps RAW pictures with manual exposure, so it cannot measure.</string>
+  <string name="camera">Camera problem: %1$s</string>
+  <string name="connected">Connected. Follow the instructions on the screen.</string>
+  <string name="permission">The camera is needed to measure the screen. No picture is ever saved.</string>
+</resources>

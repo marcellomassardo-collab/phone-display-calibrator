@@ -1,0 +1,40 @@
+name: Installers
+on:
+  push: {tags: ['v*']}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-latest, macos-15, macos-15-intel, ubuntu-22.04]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r requirements.txt pyinstaller pytest pytest-xdist pillow
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb x11-xserver-utils libxrandr2
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" python -m pytest -q -n 4
+      - if: runner.os != 'Linux'
+        run: python -m pytest -q -n 3 tests/test_core.py tests/test_systems.py
+      - run: pyinstaller --noconfirm packaging/pdc.spec
+      - if: runner.os == 'Linux'
+        run: |
+          mkdir -p "$HOME/bin" && curl -fsSL -o "$HOME/bin/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$HOME/bin/appimagetool"; export PATH="$HOME/bin:$PATH"
+          sh packaging/linux.sh
+          xvfb-run -a dist/PhoneDisplayCalibrator/PhoneDisplayCalibrator --selftest
+          sudo apt-get install -y ./dist/*.deb && xvfb-run -a phone-display-calibrator --selftest
+      - if: runner.os == 'macOS'
+        run: sh packaging/mac.sh && "dist/Phone Display Calibrator.app/Contents/MacOS/PhoneDisplayCalibrator" --selftest
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          $v = python -c "import pdc; print(pdc.__version__)"
+          & "C:\Program Files (x86)\NSIS\makensis.exe" -V2 "-DVERSION=$v" packaging\windows.nsi
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: "dist/*.exe\ndist/*.dmg\ndist/*.AppImage\ndist/*.deb"}

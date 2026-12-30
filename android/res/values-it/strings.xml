@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Taratura schermo</string>
+  <string name="start">Collega il telefono al computer col cavo USB e apri lì Phone Display Calibrator.</string>
+  <string name="noraw">Questo telefono non concede alle app foto RAW con esposizione manuale: non può misurare.</string>
+  <string name="camera">Problema con la fotocamera: %1$s</string>
+  <string name="connected">Collegato. Segui le istruzioni sullo schermo.</string>
+  <string name="permission">La fotocamera serve per misurare lo schermo. Nessuna foto viene salvata.</string>
+</resources>
