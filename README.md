@@ -7,7 +7,7 @@ Corrects the greys of a monitor, TV or projector (shadows too light, bluish or r
 3. Stand the phone still so that it sees the whole display, in the dark, and press Start. About 3 minutes.
 4. Look at the before/after table, pick the contrast you like, press Apply. "Back to original" removes everything.
 
-This is still a test release: the complete measurement has been run with one phone (Samsung Galaxy S22) on one display (a 144 Hz laptop, Windows 11, HDR off). On HDR displays, Mac and Linux it has only been tested in parts.
+This is still a test release: the complete measurement has been run with one phone (Samsung Galaxy S22) on one display (a 144 Hz laptop, Windows 11, HDR off) and one projector (DLP, Windows 11, HDR on, 60 Hz), where the result was applied with the author's own scripts. On Mac and Linux it has only been tested in parts.
 
 | System | How the correction is applied | State |
 |---|---|---|

@@ -3,7 +3,7 @@ import os
 import sys
 
 EN = {
-    'title': 'Display calibration with your phone', 'display': 'Display to calibrate', 'refresh': 'Look again', 'hdr': 'HDR on', 'on': 'corrected now',
+    'title': 'Display calibration with your phone', 'builtin': 'Built-in display', 'contrast': 'contrast', 'display': 'Display to calibrate', 'refresh': 'Look again', 'hdr': 'HDR on', 'on': 'corrected now',
     'phone': 'Phone', 'no_adb': 'The connection needs Google\'s "platform-tools" (adb), which are not on this computer.', 'get_adb': 'Download them from Google', 'adb_licence': 'By downloading you accept Google\'s Android SDK licence:\ndeveloper.android.com/studio/terms\n\nDownload about 8 MB?',
     'no_phone': 'No phone on the USB cable.', 'how': 'Android phone, USB data cable. On the phone: Settings > About > tap "Build number" 7 times, then Developer options > USB debugging.',
     'unauthorized': 'Unlock the phone and allow USB debugging.', 'offline': 'The phone is not answering: unplug it and plug it in again.', 'phone_ok': '{name} is connected.',
@@ -23,7 +23,7 @@ EN = {
     'no_net': 'Download failed: {detail}',
 }
 IT = {
-    'title': 'Taratura dello schermo col telefono', 'display': 'Schermo da tarare', 'refresh': 'Cerca di nuovo', 'hdr': 'HDR acceso', 'on': 'ora corretto',
+    'title': 'Taratura dello schermo col telefono', 'builtin': 'Schermo integrato', 'contrast': 'contrasto', 'display': 'Schermo da tarare', 'refresh': 'Cerca di nuovo', 'hdr': 'HDR acceso', 'on': 'ora corretto',
     'phone': 'Telefono', 'no_adb': 'Per il collegamento servono i «platform-tools» di Google (adb), che su questo computer non ci sono.', 'get_adb': 'Scaricali da Google', 'adb_licence': 'Scaricandoli accetti la licenza Android SDK di Google:\ndeveloper.android.com/studio/terms\n\nScarico circa 8 MB?',
     'no_phone': 'Nessun telefono sul cavo USB.', 'how': 'Serve un telefono Android con cavo USB per i dati. Sul telefono: Impostazioni > Informazioni > tocca 7 volte «Numero build», poi Opzioni sviluppatore > Debug USB.',
     'unauthorized': 'Sblocca il telefono e consenti il debug USB.', 'offline': 'Il telefono non risponde: stacca e riattacca il cavo.', 'phone_ok': '{name} è collegato.',

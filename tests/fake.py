@@ -53,6 +53,7 @@ class FakeRig:
         mark, patch = self.emit(self.signal.of((core.MARKER_LEVEL,) * 3)), self.emit(self.signal.of(self.rgb))
         p = b[..., None] * mark * (1 - k) + k * patch + .0021 + .004 * (.05 * mark + .2 * patch)
         light = iso * ns * 1e-9 / 100
-        f = p @ CAM.T * light * 20
+        real = iso * (ns - 1.4e5) * 1e-9 / 100 * np.array([1, .985, 1] if iso > 75 else [1, 1, 1])     # as measured on a Galaxy S22: not what it says
+        f = p @ CAM.T * real * 20
         f = np.clip(self.rng.normal(f, np.sqrt((f * 3e-6 * iso + (2e-5 * iso) ** 2) / n)), 0, 1)
         return f.astype(np.float32), light

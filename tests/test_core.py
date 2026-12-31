@@ -61,3 +61,33 @@ def test_signal_round_trip(mode):
     sg = MODES[mode]()
     for rgb in ((160,) * 3, (12,) * 3, (150, 160, 140), (255,) * 3):
         assert sg.rgb_for(sg.of(rgb)) == rgb
+
+
+def test_exposures_are_compared_with_each_other():
+    """light greys against white, on a phone whose exposures are not what it says"""
+    rig = FakeRig(core.SdrSignal(), defect=False)
+    m = core.Meter(rig)
+    m.aim()
+    m.ladder(core.LEVELS[0])
+    p = {v: m.patch((v,) * 3) for v in (28, 80, 128, 200, 255)}
+    assert len({m.exposure[v] for v in p}) > 2
+    for v in p:
+        assert np.abs(p[v] / p[255] / (rig.emit(rig.signal.of((v,) * 3)) / rig.emit(rig.signal.of((255,) * 3))) - 1).max() < (.004 if v > 100 else .01)
+
+
+def test_fast_dlp_shows_one_colour_after_the_other():
+    """240 Hz: one refresh catches only part of the colours, four catch them all"""
+    rig = FakeRig(core.SdrSignal(), defect=False)
+    rig.refresh, shoot, turn = 240, rig.shoot, [0]
+
+    def dlp(iso, ns, n, area, step):
+        im, light = shoot(iso, ns, n, area, step)
+        turn[0] += 1
+        if ns * rig.refresh < 3.5e9:
+            im = im * np.roll([1.5, .75, .75], turn[0])
+        return np.clip(im, 0, 1).astype(np.float32), light
+    rig.shoot = dlp
+    m = core.Meter(rig)
+    m.aim()
+    m.patch((255,) * 3)
+    assert m.exposure[255] >= 2 and m.ladder(core.LEVELS[0]) < .06

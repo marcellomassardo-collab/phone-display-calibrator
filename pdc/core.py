@@ -157,11 +157,18 @@ class Meter:
         self.unit = 1e9 / hz                                    # whole refresh periods, or the picture flickers
         iso0, iso1, longest = rig.limits
         self.iso0, self.iso1 = iso0, min(iso1, iso0 * 64)
-        self.kmax = max(1, int(longest * 1.001 // self.unit))
+        self.kmax = 2 ** int(np.log2(max(1, longest * 1.001 // self.unit)))
+        self.top = int(np.log2(self.iso1 / self.iso0 * self.kmax) + 1e-6)
+        self.factor = [np.ones(3)]                             # what the phone really gathers at each rung, against what it says
+
+    def _rung(self, total):
+        """few fixed exposures, each twice the one before: they can be compared with each other"""
+        return int(np.clip(np.floor(np.log2(max(total, 1) / self.iso0) + 1e-6), 0, self.top))
 
     def _split(self, total):
-        k = int(np.clip(total // self.iso0, 1, self.kmax))
-        return int(np.clip(total / k, self.iso0, self.iso1)), k
+        r = 2 ** self._rung(total)
+        k = min(r, self.kmax)
+        return int(round(self.iso0 * r / k)), k
 
     def aim(self, seconds=600, now=None):
         import time
@@ -213,41 +220,58 @@ class Meter:
         p = im[:h, :w][self.mask[:h, :w]]
         return p.mean(0), float((p > .95).mean()), light
 
+    def _lit(self, rgb, rungs, n):
+        """the patch at some exposures, black patch subtracted; burnt = the brightest of them has no detail left"""
+        self.rig.show(rgb)
+        lit = [self._read(*self._split(self.iso0 * 2 ** r), n) for r in rungs]
+        if max(x[1] for x in lit) > .002:
+            return None
+        self.rig.show((0, 0, 0))
+        dark = [self._read(*self._split(self.iso0 * 2 ** r), n) for r in rungs]
+        return [a[0] / a[2] - b[0] / b[2] for a, b in zip(lit, dark)]
+
+    def _aim_exposure(self, rgb):
+        self.rig.show(rgb)
+        r = min(self.exposure.values(), default=0)
+        for _ in range(12):
+            m, burnt, _ = self._read(*self._split(self.iso0 * 2 ** r), 1)
+            new = self._rung(self.iso0 * 2 ** r * (np.clip(.55 / max(m.max(), .002), .125, 8) if burnt < .001 else .25))
+            if new == r:
+                break
+            r = new
+        return r
+
     def patch(self, rgb, n=2):
         """light of a patch in camera RGB, black patch subtracted"""
         rgb = tuple(int(v) for v in rgb)
-        self.rig.show(rgb)
-        key, longest = max(rgb), self.iso1 * self.kmax
+        key = max(rgb)
         if key not in self.exposure:
-            total = min((a * b for a, b in self.exposure.values()), default=self.iso0)
-            for _ in range(10):
-                iso, k = self._split(total)
-                m, burnt, _ = self._read(iso, k, 1)
-                want = np.clip(.45 / max(m.max(), .002), .125, 8) if burnt < .001 else .25
-                if .75 < want < 1.5 or (total >= longest and want > 1) or (total <= self.iso0 and want < 1):
-                    break
-                total = float(np.clip(total * want, self.iso0, longest))
-            self.exposure[key] = self._split(total)
-        iso, k = self.exposure[key]
-        m, burnt, light = self._read(iso, k, n)
-        if burnt > .002:
-            if iso * k <= self.iso0:
+            self.exposure[key] = self._aim_exposure(rgb)
+        while True:
+            r = self.exposure[key]
+            q = self._lit(rgb, [r], n)
+            if q:
+                return q[0] / self.factor[min(r, len(self.factor) - 1)]
+            if r == 0:
                 raise MeasureError('too_bright')
-            self.exposure[key] = self._split(iso * k / 3)
-            return self.patch(rgb, n)
-        self.rig.show((0, 0, 0))
-        z, _, light0 = self._read(iso, k, n)
-        return m / light - z / light0
+            self.exposure[key] = r - 1
 
-    def linearity(self):
-        """same patch, half the exposure: the phone must give the same answer"""
-        worst = 0.
-        for v in (46, 128):
-            a = self.patch((v,) * 3)
-            keep = iso, k = self.exposure[v]
-            self.exposure[v] = (iso, k // 2) if k > 1 else (max(self.iso0, iso // 2), k)
-            worst = max(worst, float(np.abs(self.patch((v,) * 3) / a - 1).max()))
-            self.exposure[v] = keep
+    def ladder(self, darkest):
+        """phones are a few percent off between one exposure and another: the same patch, seen at both, tells how much"""
+        need = self._aim_exposure((darkest,) * 3)
+        worst, levels = 0., [v for v in LEVELS[::-1]]
+        self.factor = [np.ones(3)] * (self.exposure.get(255, 0) + 1)       # shorter ones than white needs are not used: they may catch only some colours of a fast DLP
+        while len(self.factor) <= need:
+            r, q = len(self.factor), None
+            while levels and not q:                            # the brightest grey that is not burnt at the longer of the two
+                q = self._lit((levels[0],) * 3, [r - 1, r], 2)
+                if not q:
+                    levels.pop(0)
+            if not q:
+                break
+            step = q[1] / q[0]
+            worst = max(worst, float(np.abs(step - 1).max()))
+            self.factor.append(self.factor[-1] * step)
         return worst
 
     def channels(self, signal):
@@ -317,7 +341,7 @@ class Response:
         top, floor = np.log(sg.light(sg.of((255,) * 3)[1])), np.log(sg.light(sg.of((20,) * 3)[1]))
         inside = lx <= top + 1e-9
         level = np.maximum(sg.desktop(x), 1e-4)
-        white = np.mean([a[-1] for _, a in self.fit])
+        white = min(a[-1] for _, a in self.fit)                 # what the weakest channel can do: the others come down to it
         target = white + gamma * np.log(np.minimum(level, 1))
         slope = max(np.mean([(a[150] - a[0]) / (z[150] - z[0]) for z, a in self.fit]), .3)     # below the last reading the channels go together
         out = []
@@ -357,8 +381,10 @@ def calibrate(rig, signal, gamma=2.2, progress=lambda f: None):
     m = Meter(rig)
     m.aim()
     m.patch((255,) * 3)                                        # too bright? better known now than after two minutes
-    lin = m.linearity()
+    lin = m.ladder(LEVELS[0])
     if lin > .06:
+        if not m.still():
+            raise MeasureError('moved')
         raise MeasureError('camera_unsteady', percent=100 * lin)
     matrix = m.channels(signal)
     raw = {}

@@ -10,6 +10,7 @@ from ctypes import wintypes as W
 import numpy as np
 
 from . import displays as D
+from .words import t
 
 
 class DD(C.Structure):
@@ -70,6 +71,8 @@ class Windows:
             col, white = ask(9, 32, tlo, thi, tid), ask(11, 24, tlo, thi, tid)
             if src:
                 name = tgt[36:164].decode('utf-16le', 'ignore').split('\0')[0] if tgt else ''
+                if tgt and struct.unpack_from('<I', tgt, 24)[0] in (6, 11, 13, 0x80000000):      # LVDS, embedded DisplayPort/UDI, internal
+                    name = name or t('builtin')
                 hdr = bool(col and struct.unpack_from('<I', col, 20)[0] & 2)
                 out[src[20:84].decode('utf-16le').split('\0')[0]] = (LUID(slo, shi), sid, name, hdr, struct.unpack_from('<I', white, 20)[0] * 80 / 1000 if white else 80.)
         return out
@@ -107,7 +110,8 @@ class Windows:
 
     def _name(self, d, gamma):
         mode = 'HDR' if d.hdr else 'SDR'
-        return f'{D.TAG} {d.key[:40]} {mode} {gamma:.1f} {time.strftime("%y%m%d-%H%M%S")}.icc'   # never reuse a name: Windows may keep the old file
+        who = re.sub(r'[^\w ()+-]', '', d.name).strip()[:40] or 'display'
+        return f'{D.TAG} {who} - {mode}, {t("contrast")} {gamma:.1f} - {time.strftime("%Y-%m-%d %H.%M.%S")}.icc'   # never reuse a name: Windows may keep the old file
 
     def _default(self, d):
         if not self.modern:
