@@ -283,6 +283,16 @@ def robust_fit(x, y, degree=6):
     return (lambda z: np.polyval(p, (z - m) / s)), float(spread)
 
 
+def shared(left):
+    """what the smooth curve missed, where neighbouring readings agree on it; one reading alone is not believed, white is"""
+    p = np.pad(left, 1, 'edge')
+    m = np.median(np.stack([p[:-2], p[1:-1], p[2:]]), 0)
+    q = np.pad(m, 1, 'edge')
+    m = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+    m[-1] = left[-1]
+    return m
+
+
 class Response:
     """smooth light response of each channel, from all the grey readings"""
 
@@ -296,7 +306,7 @@ class Response:
             x, y = np.log(signal.light(s[good, k])), np.log(q[good, k])
             f, e = robust_fit(x, y)
             z = np.linspace(x.min(), x.max(), 600)
-            self.fit.append((z, np.maximum.accumulate(f(z)) + np.arange(600) * 1e-9))
+            self.fit.append((z, np.maximum.accumulate(f(z) + np.interp(z, x, shared(y - f(x)))) + np.arange(600) * 1e-9))
             self.noise.append(e)
 
     def curve(self, gamma, size=1024):
