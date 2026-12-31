@@ -7,12 +7,12 @@ Corrects the greys of a monitor, TV or projector (shadows too light, bluish or r
 3. Stand the phone still so that it sees the whole display, in the dark, and press Start. About 3 minutes.
 4. Look at the before/after table, pick the contrast you like, press Apply. "Back to original" removes everything.
 
-Version 0.1.0 is a first test release: the measuring method was used on a real projector, but the complete guided run has only been tested with a simulated phone.
+This is still a test release: the complete measurement has been run with one phone (Samsung Galaxy S22) on one display (a 144 Hz laptop, Windows 11, HDR off). On HDR displays, Mac and Linux it has only been tested in parts.
 
 | System | How the correction is applied | State |
 |---|---|---|
 | Windows 11, HDR on | colour profile (MHC2) | applying and removing tested on a real projector |
-| Windows 10/11, SDR | colour profile + graphics card table, again at each login | applying and removing tested on a real laptop |
+| Windows 10/11, SDR | colour profile + graphics card table, again at each login | measured and corrected on a real laptop with a real phone |
 | macOS 12+ | colour profile of the display | **experimental**: applying and removing pass on a build machine, not tried on a real monitor yet |
 | Linux X11 | XRandR table, again at each login | **experimental**: applying and removing pass on a virtual screen only |
 | Linux Wayland | profile given to KDE or to colord (GNOME); SDR only | **experimental**: never tried |

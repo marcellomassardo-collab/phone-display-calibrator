@@ -154,7 +154,7 @@ class Meter:
         self.rig, self.card = rig, rig.card
         self.exposure = {}
         hz = max(rig.refresh, 24)
-        self.unit = 1e9 * max(1, round(hz / 60)) / hz           # whole refresh periods, or the picture flickers
+        self.unit = 1e9 / hz                                    # whole refresh periods, or the picture flickers
         iso0, iso1, longest = rig.limits
         self.iso0, self.iso1 = iso0, min(iso1, iso0 * 64)
         self.kmax = max(1, int(longest * 1.001 // self.unit))
@@ -346,6 +346,7 @@ def summary(lights, luma):
 def calibrate(rig, signal, gamma=2.2, progress=lambda f: None):
     m = Meter(rig)
     m.aim()
+    m.patch((255,) * 3)                                        # too bright? better known now than after two minutes
     lin = m.linearity()
     if lin > .06:
         raise MeasureError('camera_unsteady', percent=100 * lin)
